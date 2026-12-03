@@ -24,7 +24,7 @@ public interface GroupHealthOrBuilder extends
 
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -34,7 +34,7 @@ public interface GroupHealthOrBuilder extends
       getHealthyList();
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -43,7 +43,7 @@ public interface GroupHealthOrBuilder extends
   int getHealthyCount();
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -53,7 +53,7 @@ public interface GroupHealthOrBuilder extends
   java.lang.String getHealthy(int index);
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>

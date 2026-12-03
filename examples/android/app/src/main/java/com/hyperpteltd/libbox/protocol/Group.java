@@ -20,6 +20,7 @@ public  final class Group extends
     selected_ = "";
     outbounds_ = emptyProtobufList();
   }
+  private int bitField0_;
   public static final int TAG_FIELD_NUMBER = 1;
   private java.lang.String tag_;
   /**
@@ -285,6 +286,74 @@ public  final class Group extends
   private void removeOutbounds(int index) {
     ensureOutboundsIsMutable();
     outbounds_.remove(index);
+  }
+
+  public static final int HEALTH_FIELD_NUMBER = 6;
+  private com.hyperpteltd.libbox.protocol.GroupHealth health_;
+  /**
+   * <pre>
+   * Current member health of a loadbalance group; unset for other types.
+   * </pre>
+   *
+   * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+   */
+  @java.lang.Override
+  public boolean hasHealth() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * Current member health of a loadbalance group; unset for other types.
+   * </pre>
+   *
+   * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+   */
+  @java.lang.Override
+  public com.hyperpteltd.libbox.protocol.GroupHealth getHealth() {
+    return health_ == null ? com.hyperpteltd.libbox.protocol.GroupHealth.getDefaultInstance() : health_;
+  }
+  /**
+   * <pre>
+   * Current member health of a loadbalance group; unset for other types.
+   * </pre>
+   *
+   * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+   */
+  @java.lang.SuppressWarnings("ReturnValueIgnored")
+  private void setHealth(com.hyperpteltd.libbox.protocol.GroupHealth value) {
+    value.getClass();  // minimal bytecode null check
+    health_ = value;
+    bitField0_ |= 0x00000001;
+  }
+  /**
+   * <pre>
+   * Current member health of a loadbalance group; unset for other types.
+   * </pre>
+   *
+   * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+   */
+  @java.lang.SuppressWarnings({"ReferenceEquality", "ReturnValueIgnored"})
+  private void mergeHealth(com.hyperpteltd.libbox.protocol.GroupHealth value) {
+    value.getClass();  // minimal bytecode null check
+    if (health_ != null &&
+        health_ != com.hyperpteltd.libbox.protocol.GroupHealth.getDefaultInstance()) {
+      health_ =
+        com.hyperpteltd.libbox.protocol.GroupHealth.newBuilder(health_).mergeFrom(value).buildPartial();
+    } else {
+      health_ = value;
+    }
+    bitField0_ |= 0x00000001;
+  }
+  /**
+   * <pre>
+   * Current member health of a loadbalance group; unset for other types.
+   * </pre>
+   *
+   * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+   */
+  private void clearHealth() {
+    health_ = null;
+    bitField0_ = (bitField0_ & ~0x00000001);
   }
 
   public static com.hyperpteltd.libbox.protocol.Group parseFrom(
@@ -661,6 +730,77 @@ public  final class Group extends
       return this;
     }
 
+    /**
+     * <pre>
+     * Current member health of a loadbalance group; unset for other types.
+     * </pre>
+     *
+     * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+     */
+    @java.lang.Override
+    public boolean hasHealth() {
+      return instance.hasHealth();
+    }
+    /**
+     * <pre>
+     * Current member health of a loadbalance group; unset for other types.
+     * </pre>
+     *
+     * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+     */
+    @java.lang.Override
+    public com.hyperpteltd.libbox.protocol.GroupHealth getHealth() {
+      return instance.getHealth();
+    }
+    /**
+     * <pre>
+     * Current member health of a loadbalance group; unset for other types.
+     * </pre>
+     *
+     * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+     */
+    public Builder setHealth(com.hyperpteltd.libbox.protocol.GroupHealth value) {
+      copyOnWrite();
+      instance.setHealth(value);
+      return this;
+      }
+    /**
+     * <pre>
+     * Current member health of a loadbalance group; unset for other types.
+     * </pre>
+     *
+     * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+     */
+    public Builder setHealth(
+        com.hyperpteltd.libbox.protocol.GroupHealth.Builder builderForValue) {
+      copyOnWrite();
+      instance.setHealth(builderForValue.build());
+      return this;
+    }
+    /**
+     * <pre>
+     * Current member health of a loadbalance group; unset for other types.
+     * </pre>
+     *
+     * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+     */
+    public Builder mergeHealth(com.hyperpteltd.libbox.protocol.GroupHealth value) {
+      copyOnWrite();
+      instance.mergeHealth(value);
+      return this;
+    }
+    /**
+     * <pre>
+     * Current member health of a loadbalance group; unset for other types.
+     * </pre>
+     *
+     * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+     */
+    public Builder clearHealth() {  copyOnWrite();
+      instance.clearHealth();
+      return this;
+    }
+
     // @@protoc_insertion_point(builder_scope:libbox.control.v1.Group)
   }
   @java.lang.Override
@@ -677,16 +817,18 @@ public  final class Group extends
       }
       case BUILD_MESSAGE_INFO: {
           java.lang.Object[] objects = new java.lang.Object[] {
+            "bitField0_",
             "tag_",
             "type_",
             "selected_",
             "selectable_",
             "outbounds_",
             com.hyperpteltd.libbox.protocol.Outbound.class,
+            "health_",
           };
           java.lang.String info =
-              "\u0000\u0005\u0000\u0000\u0001\u0005\u0005\u0000\u0001\u0000\u0001\u0208\u0002\u0208" +
-              "\u0003\u0208\u0004\u0007\u0005\u001b";
+              "\u0000\u0006\u0000\u0001\u0001\u0006\u0006\u0000\u0001\u0000\u0001\u0208\u0002\u0208" +
+              "\u0003\u0208\u0004\u0007\u0005\u001b\u0006\u1009\u0000";
           return newMessageInfo(DEFAULT_INSTANCE, info, objects);
       }
       case GET_DEFAULT_INSTANCE: {

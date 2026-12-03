@@ -112,6 +112,7 @@ message Group {
   string selected = 3;
   bool selectable = 4;
   repeated Outbound outbounds = 5;
+  GroupHealth health = 6; // Current member health of a loadbalance group; unset for other types.
 }
 message Groups { repeated Group groups = 1; }
 message Outbounds { repeated Outbound outbounds = 1; }
@@ -150,7 +151,7 @@ message StateChange { string state = 1; Error error = 2; }
 // snapshot, so the latest one stays valid when older events were dropped.
 message GroupHealth {
   string group = 1;
-  repeated string healthy = 2;   // Members that take new connections.
+  repeated string healthy = 2;   // Members that take new connections; one whose last dial failed waits for a check.
   repeated string unhealthy = 3; // Failed members, including those in recovery.
   string fallback = 4;           // Set while new connections use the fallback.
 }

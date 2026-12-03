@@ -51,9 +51,11 @@ type Options struct {
 	InterruptExistConnections bool               `json:"interrupt_exist_connections,omitempty"`
 }
 
-// Health describes a group after a member changed health. Healthy members take
-// new connections; unhealthy ones include members still in recovery. Fallback
-// is set while new connections use the fallback outbound.
+// Health describes a group: after its first check round, after a member
+// changed health, and on request through Group.Health. Healthy members take new
+// connections unless a recent dial through them failed and a check has not yet
+// settled it; unhealthy ones include members still in recovery. Fallback is set
+// while new connections use the fallback outbound.
 type Health struct {
 	Group     string
 	Healthy   []string
@@ -108,6 +110,7 @@ type Group struct {
 
 	access     sync.Mutex
 	closed     bool
+	reported   bool // An observer has seen this group's health.
 	view       atomic.Pointer[view]
 	lastActive atomic.Int64
 	wake       chan struct{}
@@ -341,6 +344,9 @@ func (g *Group) open(ctx context.Context, network string, destination M.Socksadd
 		tried[target] = true
 		err := dial(dialContext, detour)
 		if err == nil {
+			if trace, _ := ctx.Value(traceKey{}).(*Trace); trace != nil && target < len(g.members) {
+				trace.add(g, g.members[target])
+			}
 			return conns, nil
 		}
 		if ctx.Err() != nil {
@@ -401,6 +407,46 @@ func withVisited(ctx context.Context, tag string) context.Context {
 func visited(ctx context.Context, tag string) bool {
 	tags, _ := ctx.Value(visitedKey{}).([]string)
 	return slices.Contains(tags, tag)
+}
+
+// Trace records the members that carried dials made with its context, so a
+// caller that then proves the connection works end to end, such as a URL test,
+// can confirm them. Each loadbalance group on the path adds its own member;
+// a dial that used a fallback adds none for the group that handed it off.
+type Trace struct {
+	access sync.Mutex
+	hops   []hop
+}
+
+type hop struct {
+	group  *Group
+	member *member
+}
+
+type traceKey struct{}
+
+func ContextWithTrace(ctx context.Context) (context.Context, *Trace) {
+	trace := &Trace{}
+	return context.WithValue(ctx, traceKey{}, trace), trace
+}
+
+func (t *Trace) add(g *Group, m *member) {
+	t.access.Lock()
+	defer t.access.Unlock()
+	if !slices.Contains(t.hops, hop{g, m}) {
+		t.hops = append(t.hops, hop{g, m})
+	}
+}
+
+// Confirm tells each traced group that a URL test through its member just
+// succeeded with delay.
+func (t *Trace) Confirm(delay uint16) {
+	t.access.Lock()
+	hops := slices.Clone(t.hops)
+	t.access.Unlock()
+	for _, h := range hops {
+		h.group.confirm(h.member, delay)
+	}
 }
 
 // leaf is the outbound the router dials for this group. sing-box resolves a

@@ -77,7 +77,7 @@ public  final class GroupHealth extends
   private com.google.protobuf.Internal.ProtobufList<java.lang.String> healthy_;
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -89,7 +89,7 @@ public  final class GroupHealth extends
   }
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -101,7 +101,7 @@ public  final class GroupHealth extends
   }
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -114,7 +114,7 @@ public  final class GroupHealth extends
   }
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -136,7 +136,7 @@ public  final class GroupHealth extends
   }
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -152,7 +152,7 @@ public  final class GroupHealth extends
   }
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -167,7 +167,7 @@ public  final class GroupHealth extends
   }
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -181,7 +181,7 @@ public  final class GroupHealth extends
   }
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -191,7 +191,7 @@ public  final class GroupHealth extends
   }
   /**
    * <pre>
-   * Members that take new connections.
+   * Members that take new connections; one whose last dial failed waits for a check.
    * </pre>
    *
    * <code>repeated string healthy = 2;</code>
@@ -556,7 +556,7 @@ public  final class GroupHealth extends
 
     /**
      * <pre>
-     * Members that take new connections.
+     * Members that take new connections; one whose last dial failed waits for a check.
      * </pre>
      *
      * <code>repeated string healthy = 2;</code>
@@ -570,7 +570,7 @@ public  final class GroupHealth extends
     }
     /**
      * <pre>
-     * Members that take new connections.
+     * Members that take new connections; one whose last dial failed waits for a check.
      * </pre>
      *
      * <code>repeated string healthy = 2;</code>
@@ -582,7 +582,7 @@ public  final class GroupHealth extends
     }
     /**
      * <pre>
-     * Members that take new connections.
+     * Members that take new connections; one whose last dial failed waits for a check.
      * </pre>
      *
      * <code>repeated string healthy = 2;</code>
@@ -595,7 +595,7 @@ public  final class GroupHealth extends
     }
     /**
      * <pre>
-     * Members that take new connections.
+     * Members that take new connections; one whose last dial failed waits for a check.
      * </pre>
      *
      * <code>repeated string healthy = 2;</code>
@@ -609,7 +609,7 @@ public  final class GroupHealth extends
     }
     /**
      * <pre>
-     * Members that take new connections.
+     * Members that take new connections; one whose last dial failed waits for a check.
      * </pre>
      *
      * <code>repeated string healthy = 2;</code>
@@ -625,7 +625,7 @@ public  final class GroupHealth extends
     }
     /**
      * <pre>
-     * Members that take new connections.
+     * Members that take new connections; one whose last dial failed waits for a check.
      * </pre>
      *
      * <code>repeated string healthy = 2;</code>
@@ -640,7 +640,7 @@ public  final class GroupHealth extends
     }
     /**
      * <pre>
-     * Members that take new connections.
+     * Members that take new connections; one whose last dial failed waits for a check.
      * </pre>
      *
      * <code>repeated string healthy = 2;</code>
@@ -655,7 +655,7 @@ public  final class GroupHealth extends
     }
     /**
      * <pre>
-     * Members that take new connections.
+     * Members that take new connections; one whose last dial failed waits for a check.
      * </pre>
      *
      * <code>repeated string healthy = 2;</code>
@@ -668,7 +668,7 @@ public  final class GroupHealth extends
     }
     /**
      * <pre>
-     * Members that take new connections.
+     * Members that take new connections; one whose last dial failed waits for a check.
      * </pre>
      *
      * <code>repeated string healthy = 2;</code>

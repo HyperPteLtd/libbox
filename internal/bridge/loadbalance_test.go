@@ -56,6 +56,8 @@ func TestLoadBalanceGroupThroughProtobufControl(t *testing.T) {
 		"outbounds": [
 			{"type": "loadbalance", "tag": "JP", "outbounds": ["jp-1", "jp-2", "jp-3"], "url": %[1]q, "interval": "1h", "idle_timeout": "2h", "tolerance": 150, "interrupt_exist_connections": true},
 			{"type": "loadbalance", "tag": "KR", "outbounds": ["kr-1"], "url": %[1]q, "interval": "1h", "idle_timeout": "2h", "fallback": "JP"},
+			{"type": "loadbalance", "tag": "US", "outbounds": ["us-1"], "url": %[1]q, "interval": "1h", "idle_timeout": "2h"},
+			{"type": "direct", "tag": "us-1"},
 			{"type": "direct", "tag": "jp-1"},
 			{"type": "direct", "tag": "jp-2"},
 			{"type": "http", "tag": "jp-3", "server": "127.0.0.1", "server_port": %[2]d},
@@ -77,9 +79,11 @@ func TestLoadBalanceGroupThroughProtobufControl(t *testing.T) {
 	}
 	defer call(&pb.Request{Method: &pb.Request_Stop{Stop: &pb.Empty{}}})
 
+	// The first check of each group is reported, including US where nothing
+	// changed.
 	health := map[string]*pb.GroupHealth{}
 	deadline := time.Now().Add(10 * time.Second)
-	for health["JP"] == nil || health["KR"] == nil {
+	for health["JP"] == nil || health["KR"] == nil || health["US"] == nil {
 		if time.Now().After(deadline) {
 			t.Fatalf("missing group health events: %v", health)
 		}
@@ -88,6 +92,9 @@ func TestLoadBalanceGroupThroughProtobufControl(t *testing.T) {
 			health[value.Group] = value
 		}
 	}
+	if us := health["US"]; !slices.Equal(us.Healthy, []string{"us-1"}) || len(us.Unhealthy) != 0 {
+		t.Fatalf("unexpected US health: %v", us)
+	}
 	if jp := health["JP"]; !slices.Equal(jp.Healthy, []string{"jp-1", "jp-2"}) || !slices.Equal(jp.Unhealthy, []string{"jp-3"}) || jp.Fallback != "" {
 		t.Fatalf("unexpected JP health: %v", jp)
 	}
@@ -95,9 +102,19 @@ func TestLoadBalanceGroupThroughProtobufControl(t *testing.T) {
 		t.Fatalf("unexpected KR health: %v", kr)
 	}
 
-	groups := map[string]*pb.Group{}
-	for _, group := range call(&pb.Request{Method: &pb.Request_ListGroups{ListGroups: &pb.Empty{}}}).GetGroups().GetGroups() {
-		groups[group.Tag] = group
+	listGroups := func() map[string]*pb.Group {
+		groups := map[string]*pb.Group{}
+		for _, group := range call(&pb.Request{Method: &pb.Request_ListGroups{ListGroups: &pb.Empty{}}}).GetGroups().GetGroups() {
+			groups[group.Tag] = group
+		}
+		return groups
+	}
+	groups := listGroups()
+	// list_groups carries the same health as the latest event.
+	for tag, event := range health {
+		if listed := groups[tag].GetHealth(); !proto.Equal(listed, event) {
+			t.Fatalf("%s: list_groups health %v, event %v", tag, listed, event)
+		}
 	}
 	jp := groups["JP"]
 	if jp.GetType() != "loadbalance" || jp.GetSelectable() || !slices.Contains([]string{"jp-1", "jp-2"}, jp.GetSelected()) || len(jp.GetOutbounds()) != 3 {
@@ -115,6 +132,37 @@ func TestLoadBalanceGroupThroughProtobufControl(t *testing.T) {
 		response := call(&pb.Request{Method: &pb.Request_UrlTest{UrlTest: &pb.URLTest{Outbound: tag, Url: probe.URL, TimeoutMs: 5000}}})
 		if response.GetError() != nil || response.GetDelay() == nil {
 			t.Fatalf("url_test %s: %v", tag, response)
+		}
+	}
+	// KR's test went through its fallback, which proves nothing about kr-1.
+	if kr := listGroups()["KR"].GetHealth(); len(kr.GetHealthy()) != 0 || kr.GetFallback() != "JP" {
+		t.Fatalf("a test through the fallback restored KR: %v", kr)
+	}
+
+	// A reload builds a new core; its first checks report every group again.
+	if response := call(&pb.Request{Method: &pb.Request_Reload{Reload: &pb.Config{ConfigJson: config}}}); response.GetError() != nil {
+		t.Fatal(response)
+	}
+	reloading, running := false, false
+	reported := map[string]*pb.GroupHealth{}
+	deadline = time.Now().Add(10 * time.Second)
+	for !running || len(reported) != 3 {
+		if time.Now().After(deadline) {
+			t.Fatalf("missing events after reload: running=%v health=%v", running, reported)
+		}
+		event := call(&pb.Request{Method: &pb.Request_NextEvent{NextEvent: &pb.NextEvent{TimeoutMs: 1000}}}).GetEvent()
+		switch state := event.GetState().GetState(); {
+		case state == "reloading":
+			reloading = true
+		case state == "running":
+			running = reloading
+		case reloading && event.GetGroupHealth() != nil:
+			reported[event.GetGroupHealth().Group] = event.GetGroupHealth()
+		}
+	}
+	for tag, event := range health {
+		if !proto.Equal(reported[tag], event) {
+			t.Fatalf("%s after reload: %v, want %v", tag, reported[tag], event)
 		}
 	}
 }

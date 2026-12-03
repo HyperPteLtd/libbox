@@ -285,6 +285,9 @@ func (r *runtime) Groups() []contract.Group {
 		if balancer, ok := outbound.(*loadbalance.Group); ok {
 			// Its Selected is the site-hashing dialer, not a member.
 			item.Selected = balancer.Current()
+			if health, ok := balancer.Health(); ok {
+				item.Health = &contract.GroupHealth{Group: health.Group, Healthy: health.Healthy, Unhealthy: health.Unhealthy, Fallback: health.Fallback}
+			}
 		} else if selected := g.Selected("tcp"); selected != nil {
 			item.Selected = selected.Tag()
 		}
@@ -319,10 +322,19 @@ func (r *runtime) URLTest(ctx context.Context, tag, testURL string) (int32, erro
 		return 0, contract.Fail("not_found", "outbound not found: "+tag)
 	}
 	realTag := group.RealTag(outbound, "tcp")
+	ctx, trace := loadbalance.ContextWithTrace(ctx)
 	delay, err := urltest.URLTest(ctx, testURL, outbound)
 	if err != nil {
 		r.history.DeleteURLTestHistory(realTag)
 		return 0, err
+	}
+	// The test reached its target, so every loadbalance member it went
+	// through works, and so does tag itself wherever a group lists it.
+	trace.Confirm(delay)
+	for _, candidate := range r.instance.Outbound().Outbounds() {
+		if balancer, ok := candidate.(*loadbalance.Group); ok {
+			balancer.Confirm(tag, delay)
+		}
 	}
 	r.history.StoreURLTestHistory(realTag, &adapter.URLTestHistory{Time: time.Now(), Delay: delay})
 	return int32(delay), nil

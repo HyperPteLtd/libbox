@@ -128,7 +128,11 @@ func Handle(parent context.Context, engine Engine, payload []byte) []byte {
 		values, err = engine.Groups(ctx)
 		groups := &pb.Groups{}
 		for _, g := range values {
-			groups.Groups = append(groups.Groups, &pb.Group{Tag: g.Tag, Type: g.Type, Selected: g.Selected, Selectable: g.Selectable, Outbounds: convertOutbounds(g.Outbounds)})
+			item := &pb.Group{Tag: g.Tag, Type: g.Type, Selected: g.Selected, Selectable: g.Selectable, Outbounds: convertOutbounds(g.Outbounds)}
+			if g.Health != nil {
+				item.Health = convertHealth(*g.Health)
+			}
+			groups.Groups = append(groups.Groups, item)
 		}
 		response.Result = &pb.Response_Groups{Groups: groups}
 	case *pb.Request_ListOutbounds:
@@ -208,6 +212,9 @@ func convertOutbounds(values []contract.Outbound) []*pb.Outbound {
 	}
 	return result
 }
+func convertHealth(value contract.GroupHealth) *pb.GroupHealth {
+	return &pb.GroupHealth{Group: value.Group, Healthy: value.Healthy, Unhealthy: value.Unhealthy, Fallback: value.Fallback}
+}
 func convertEvent(event *contract.Event) (*pb.Event, error) {
 	result := &pb.Event{Sequence: event.Sequence, TimeUnixMs: event.Time}
 	switch value := event.Data.(type) {
@@ -220,7 +227,7 @@ func convertEvent(event *contract.Event) (*pb.Event, error) {
 		}
 		result.Data = &pb.Event_State{State: change}
 	case contract.GroupHealth:
-		result.Data = &pb.Event_GroupHealth{GroupHealth: &pb.GroupHealth{Group: value.Group, Healthy: value.Healthy, Unhealthy: value.Unhealthy, Fallback: value.Fallback}}
+		result.Data = &pb.Event_GroupHealth{GroupHealth: convertHealth(value)}
 	default:
 		return nil, contract.Fail("internal_error", "unsupported internal event type")
 	}

@@ -1634,6 +1634,7 @@ type Group struct {
 	Selected      string                 `protobuf:"bytes,3,opt,name=selected,proto3" json:"selected,omitempty"`
 	Selectable    bool                   `protobuf:"varint,4,opt,name=selectable,proto3" json:"selectable,omitempty"`
 	Outbounds     []*Outbound            `protobuf:"bytes,5,rep,name=outbounds,proto3" json:"outbounds,omitempty"`
+	Health        *GroupHealth           `protobuf:"bytes,6,opt,name=health,proto3" json:"health,omitempty"` // Current member health of a loadbalance group; unset for other types.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1699,6 +1700,13 @@ func (x *Group) GetSelectable() bool {
 func (x *Group) GetOutbounds() []*Outbound {
 	if x != nil {
 		return x.Outbounds
+	}
+	return nil
+}
+
+func (x *Group) GetHealth() *GroupHealth {
+	if x != nil {
+		return x.Health
 	}
 	return nil
 }
@@ -2250,7 +2258,7 @@ func (x *StateChange) GetError() *Error {
 type GroupHealth struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Group         string                 `protobuf:"bytes,1,opt,name=group,proto3" json:"group,omitempty"`
-	Healthy       []string               `protobuf:"bytes,2,rep,name=healthy,proto3" json:"healthy,omitempty"`     // Members that take new connections.
+	Healthy       []string               `protobuf:"bytes,2,rep,name=healthy,proto3" json:"healthy,omitempty"`     // Members that take new connections; one whose last dial failed waits for a check.
 	Unhealthy     []string               `protobuf:"bytes,3,rep,name=unhealthy,proto3" json:"unhealthy,omitempty"` // Failed members, including those in recovery.
 	Fallback      string                 `protobuf:"bytes,4,opt,name=fallback,proto3" json:"fallback,omitempty"`   // Set while new connections use the fallback.
 	unknownFields protoimpl.UnknownFields
@@ -3155,7 +3163,7 @@ const file_libbox_v1_control_proto_rawDesc = "" +
 	"\x03tag\x18\x01 \x01(\tR\x03tag\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x1e\n" +
 	"\bdelay_ms\x18\x03 \x01(\x05H\x00R\adelayMs\x88\x01\x01B\v\n" +
-	"\t_delay_ms\"\xa4\x01\n" +
+	"\t_delay_ms\"\xdc\x01\n" +
 	"\x05Group\x12\x10\n" +
 	"\x03tag\x18\x01 \x01(\tR\x03tag\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x1a\n" +
@@ -3163,7 +3171,8 @@ const file_libbox_v1_control_proto_rawDesc = "" +
 	"\n" +
 	"selectable\x18\x04 \x01(\bR\n" +
 	"selectable\x129\n" +
-	"\toutbounds\x18\x05 \x03(\v2\x1b.libbox.control.v1.OutboundR\toutbounds\":\n" +
+	"\toutbounds\x18\x05 \x03(\v2\x1b.libbox.control.v1.OutboundR\toutbounds\x126\n" +
+	"\x06health\x18\x06 \x01(\v2\x1e.libbox.control.v1.GroupHealthR\x06health\":\n" +
 	"\x06Groups\x120\n" +
 	"\x06groups\x18\x01 \x03(\v2\x18.libbox.control.v1.GroupR\x06groups\"F\n" +
 	"\tOutbounds\x129\n" +
@@ -3361,26 +3370,27 @@ var file_libbox_v1_control_proto_depIdxs = []int32{
 	3,  // 30: libbox.control.v1.MemoryPressure.level:type_name -> libbox.control.v1.MemoryPressure.Level
 	8,  // 31: libbox.control.v1.Status.last_error:type_name -> libbox.control.v1.Error
 	18, // 32: libbox.control.v1.Group.outbounds:type_name -> libbox.control.v1.Outbound
-	19, // 33: libbox.control.v1.Groups.groups:type_name -> libbox.control.v1.Group
-	18, // 34: libbox.control.v1.Outbounds.outbounds:type_name -> libbox.control.v1.Outbound
-	24, // 35: libbox.control.v1.Network.interfaces:type_name -> libbox.control.v1.Interface
-	26, // 36: libbox.control.v1.Event.log:type_name -> libbox.control.v1.Log
-	27, // 37: libbox.control.v1.Event.state:type_name -> libbox.control.v1.StateChange
-	28, // 38: libbox.control.v1.Event.group_health:type_name -> libbox.control.v1.GroupHealth
-	8,  // 39: libbox.control.v1.StateChange.error:type_name -> libbox.control.v1.Error
-	33, // 40: libbox.control.v1.HostRequest.open_tun:type_name -> libbox.control.v1.TunOptions
-	31, // 41: libbox.control.v1.HostRequest.protect_socket:type_name -> libbox.control.v1.Socket
-	35, // 42: libbox.control.v1.HostRequest.find_connection_owner:type_name -> libbox.control.v1.ConnectionRequest
-	8,  // 43: libbox.control.v1.HostResponse.error:type_name -> libbox.control.v1.Error
-	6,  // 44: libbox.control.v1.HostResponse.empty:type_name -> libbox.control.v1.Empty
-	32, // 45: libbox.control.v1.HostResponse.tun:type_name -> libbox.control.v1.TunDescriptor
-	36, // 46: libbox.control.v1.HostResponse.connection_owner:type_name -> libbox.control.v1.ConnectionOwner
-	34, // 47: libbox.control.v1.TunOptions.http_proxy:type_name -> libbox.control.v1.HTTPProxy
-	48, // [48:48] is the sub-list for method output_type
-	48, // [48:48] is the sub-list for method input_type
-	48, // [48:48] is the sub-list for extension type_name
-	48, // [48:48] is the sub-list for extension extendee
-	0,  // [0:48] is the sub-list for field type_name
+	28, // 33: libbox.control.v1.Group.health:type_name -> libbox.control.v1.GroupHealth
+	19, // 34: libbox.control.v1.Groups.groups:type_name -> libbox.control.v1.Group
+	18, // 35: libbox.control.v1.Outbounds.outbounds:type_name -> libbox.control.v1.Outbound
+	24, // 36: libbox.control.v1.Network.interfaces:type_name -> libbox.control.v1.Interface
+	26, // 37: libbox.control.v1.Event.log:type_name -> libbox.control.v1.Log
+	27, // 38: libbox.control.v1.Event.state:type_name -> libbox.control.v1.StateChange
+	28, // 39: libbox.control.v1.Event.group_health:type_name -> libbox.control.v1.GroupHealth
+	8,  // 40: libbox.control.v1.StateChange.error:type_name -> libbox.control.v1.Error
+	33, // 41: libbox.control.v1.HostRequest.open_tun:type_name -> libbox.control.v1.TunOptions
+	31, // 42: libbox.control.v1.HostRequest.protect_socket:type_name -> libbox.control.v1.Socket
+	35, // 43: libbox.control.v1.HostRequest.find_connection_owner:type_name -> libbox.control.v1.ConnectionRequest
+	8,  // 44: libbox.control.v1.HostResponse.error:type_name -> libbox.control.v1.Error
+	6,  // 45: libbox.control.v1.HostResponse.empty:type_name -> libbox.control.v1.Empty
+	32, // 46: libbox.control.v1.HostResponse.tun:type_name -> libbox.control.v1.TunDescriptor
+	36, // 47: libbox.control.v1.HostResponse.connection_owner:type_name -> libbox.control.v1.ConnectionOwner
+	34, // 48: libbox.control.v1.TunOptions.http_proxy:type_name -> libbox.control.v1.HTTPProxy
+	49, // [49:49] is the sub-list for method output_type
+	49, // [49:49] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_libbox_v1_control_proto_init() }

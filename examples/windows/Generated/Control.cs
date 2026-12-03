@@ -93,59 +93,60 @@ namespace Hyper.Libbox.Protocol {
             "ZWQYCyABKAgSHQoVZ29fbWVtb3J5X2xpbWl0X2J5dGVzGAwgASgDEhsKE2dv",
             "X2hlYXBfYWxsb2NfYnl0ZXMYDSABKAQiSQoIT3V0Ym91bmQSCwoDdGFnGAEg",
             "ASgJEgwKBHR5cGUYAiABKAkSFQoIZGVsYXlfbXMYAyABKAVIAIgBAUILCglf",
-            "ZGVsYXlfbXMieAoFR3JvdXASCwoDdGFnGAEgASgJEgwKBHR5cGUYAiABKAkS",
-            "EAoIc2VsZWN0ZWQYAyABKAkSEgoKc2VsZWN0YWJsZRgEIAEoCBIuCglvdXRi",
-            "b3VuZHMYBSADKAsyGy5saWJib3guY29udHJvbC52MS5PdXRib3VuZCIyCgZH",
-            "cm91cHMSKAoGZ3JvdXBzGAEgAygLMhgubGliYm94LmNvbnRyb2wudjEuR3Jv",
-            "dXAiOwoJT3V0Ym91bmRzEi4KCW91dGJvdW5kcxgBIAMoCzIbLmxpYmJveC5j",
-            "b250cm9sLnYxLk91dGJvdW5kIhkKBURlbGF5EhAKCGRlbGF5X21zGAEgASgF",
-            "In0KB05ldHdvcmsSGQoRZGVmYXVsdF9pbnRlcmZhY2UYASABKAUSMAoKaW50",
-            "ZXJmYWNlcxgCIAMoCzIcLmxpYmJveC5jb250cm9sLnYxLkludGVyZmFjZRIR",
-            "Cgl3aWZpX3NzaWQYAyABKAkSEgoKd2lmaV9ic3NpZBgEIAEoCSK/AQoJSW50",
-            "ZXJmYWNlEg0KBWluZGV4GAEgASgFEgwKBG5hbWUYAiABKAkSCwoDbXR1GAMg",
-            "ASgFEhEKCWFkZHJlc3NlcxgEIAMoCRITCgtkbnNfc2VydmVycxgFIAMoCRIa",
-            "ChJkbnNfc2VhcmNoX2RvbWFpbnMYBiADKAkSDAoEdHlwZRgHIAEoCRIPCgdt",
-            "ZXRlcmVkGAggASgIEhMKC2NvbnN0cmFpbmVkGAkgASgIEhAKCGxvb3BiYWNr",
-            "GAogASgIIs0BCgVFdmVudBIQCghzZXF1ZW5jZRgBIAEoBBIUCgx0aW1lX3Vu",
-            "aXhfbXMYAiABKAMSJQoDbG9nGAMgASgLMhYubGliYm94LmNvbnRyb2wudjEu",
-            "TG9nSAASLwoFc3RhdGUYBCABKAsyHi5saWJib3guY29udHJvbC52MS5TdGF0",
-            "ZUNoYW5nZUgAEjYKDGdyb3VwX2hlYWx0aBgFIAEoCzIeLmxpYmJveC5jb250",
-            "cm9sLnYxLkdyb3VwSGVhbHRoSABCBgoEZGF0YUoECA8QECI4CgNMb2cSDQoF",
-            "bGV2ZWwYASABKAkSDwoHbWVzc2FnZRgCIAEoCRIRCgl0cnVuY2F0ZWQYAyAB",
-            "KAgiRQoLU3RhdGVDaGFuZ2USDQoFc3RhdGUYASABKAkSJwoFZXJyb3IYAiAB",
-            "KAsyGC5saWJib3guY29udHJvbC52MS5FcnJvciJSCgtHcm91cEhlYWx0aBIN",
-            "CgVncm91cBgBIAEoCRIPCgdoZWFsdGh5GAIgAygJEhEKCXVuaGVhbHRoeRgD",
-            "IAMoCRIQCghmYWxsYmFjaxgEIAEoCSKAAgoLSG9zdFJlcXVlc3QSGAoQcHJv",
-            "dG9jb2xfdmVyc2lvbhgBIAEoDRIKCgJpZBgCIAEoBBISCgp0aW1lb3V0X21z",
-            "GAMgASgNEjEKCG9wZW5fdHVuGAogASgLMh0ubGliYm94LmNvbnRyb2wudjEu",
-            "VHVuT3B0aW9uc0gAEjMKDnByb3RlY3Rfc29ja2V0GAsgASgLMhkubGliYm94",
-            "LmNvbnRyb2wudjEuU29ja2V0SAASRQoVZmluZF9jb25uZWN0aW9uX293bmVy",
-            "GAwgASgLMiQubGliYm94LmNvbnRyb2wudjEuQ29ubmVjdGlvblJlcXVlc3RI",
-            "AEIICgZtZXRob2QihQIKDEhvc3RSZXNwb25zZRIYChBwcm90b2NvbF92ZXJz",
-            "aW9uGAEgASgNEgoKAmlkGAIgASgEEikKBWVycm9yGAMgASgLMhgubGliYm94",
-            "LmNvbnRyb2wudjEuRXJyb3JIABIpCgVlbXB0eRgEIAEoCzIYLmxpYmJveC5j",
-            "b250cm9sLnYxLkVtcHR5SAASLwoDdHVuGAogASgLMiAubGliYm94LmNvbnRy",
-            "b2wudjEuVHVuRGVzY3JpcHRvckgAEj4KEGNvbm5lY3Rpb25fb3duZXIYDCAB",
-            "KAsyIi5saWJib3guY29udHJvbC52MS5Db25uZWN0aW9uT3duZXJIAEIICgZy",
-            "ZXN1bHQiFAoGU29ja2V0EgoKAmZkGAEgASgFIhsKDVR1bkRlc2NyaXB0b3IS",
-            "CgoCZmQYASABKAUimQIKClR1bk9wdGlvbnMSDAoEbmFtZRgBIAEoCRILCgNt",
-            "dHUYAiABKA0SEQoJYWRkcmVzc2VzGAMgAygJEhMKC2Ruc19zZXJ2ZXJzGAQg",
-            "AygJEhAKCGRuc19tb2RlGAUgASgJEhIKCmF1dG9fcm91dGUYBiABKAgSFAoM",
-            "c3RyaWN0X3JvdXRlGAcgASgIEg4KBnJvdXRlcxgIIAMoCRIWCg5leGNsdWRl",
-            "X3JvdXRlcxgJIAMoCRIYChBpbmNsdWRlX3BhY2thZ2VzGAogAygJEhgKEGV4",
-            "Y2x1ZGVfcGFja2FnZXMYCyADKAkSMAoKaHR0cF9wcm94eRgMIAEoCzIcLmxp",
-            "YmJveC5jb250cm9sLnYxLkhUVFBQcm94eSJpCglIVFRQUHJveHkSDwoHZW5h",
-            "YmxlZBgBIAEoCBIOCgZzZXJ2ZXIYAiABKAkSDAoEcG9ydBgDIAEoDRIWCg5i",
-            "eXBhc3NfZG9tYWlucxgEIAMoCRIVCg1tYXRjaF9kb21haW5zGAUgAygJIokB",
-            "ChFDb25uZWN0aW9uUmVxdWVzdBIQCghwcm90b2NvbBgBIAEoBRIWCg5zb3Vy",
-            "Y2VfYWRkcmVzcxgCIAEoCRITCgtzb3VyY2VfcG9ydBgDIAEoBRIbChNkZXN0",
-            "aW5hdGlvbl9hZGRyZXNzGAQgASgJEhgKEGRlc3RpbmF0aW9uX3BvcnQYBSAB",
-            "KAUidwoPQ29ubmVjdGlvbk93bmVyEg8KB3VzZXJfaWQYASABKAUSEgoKcHJv",
-            "Y2Vzc19pZBgCIAEoDRIRCgl1c2VyX25hbWUYAyABKAkSFQoNcHJvY2Vzc19w",
-            "YXRocxgEIAMoCRIVCg1wYWNrYWdlX25hbWVzGAUgAygJQnUKH2NvbS5oeXBl",
-            "cnB0ZWx0ZC5saWJib3gucHJvdG9jb2xQAVoyZ2l0aHViLmNvbS9IeXBlclB0",
-            "ZUx0ZC9saWJib3gvcHJvdG9jb2wvdjE7cHJvdG9jb2yqAhVIeXBlci5MaWJi",
-            "b3guUHJvdG9jb2y6AgNMQlhiBnByb3RvMw=="));
+            "ZGVsYXlfbXMiqAEKBUdyb3VwEgsKA3RhZxgBIAEoCRIMCgR0eXBlGAIgASgJ",
+            "EhAKCHNlbGVjdGVkGAMgASgJEhIKCnNlbGVjdGFibGUYBCABKAgSLgoJb3V0",
+            "Ym91bmRzGAUgAygLMhsubGliYm94LmNvbnRyb2wudjEuT3V0Ym91bmQSLgoG",
+            "aGVhbHRoGAYgASgLMh4ubGliYm94LmNvbnRyb2wudjEuR3JvdXBIZWFsdGgi",
+            "MgoGR3JvdXBzEigKBmdyb3VwcxgBIAMoCzIYLmxpYmJveC5jb250cm9sLnYx",
+            "Lkdyb3VwIjsKCU91dGJvdW5kcxIuCglvdXRib3VuZHMYASADKAsyGy5saWJi",
+            "b3guY29udHJvbC52MS5PdXRib3VuZCIZCgVEZWxheRIQCghkZWxheV9tcxgB",
+            "IAEoBSJ9CgdOZXR3b3JrEhkKEWRlZmF1bHRfaW50ZXJmYWNlGAEgASgFEjAK",
+            "CmludGVyZmFjZXMYAiADKAsyHC5saWJib3guY29udHJvbC52MS5JbnRlcmZh",
+            "Y2USEQoJd2lmaV9zc2lkGAMgASgJEhIKCndpZmlfYnNzaWQYBCABKAkivwEK",
+            "CUludGVyZmFjZRINCgVpbmRleBgBIAEoBRIMCgRuYW1lGAIgASgJEgsKA210",
+            "dRgDIAEoBRIRCglhZGRyZXNzZXMYBCADKAkSEwoLZG5zX3NlcnZlcnMYBSAD",
+            "KAkSGgoSZG5zX3NlYXJjaF9kb21haW5zGAYgAygJEgwKBHR5cGUYByABKAkS",
+            "DwoHbWV0ZXJlZBgIIAEoCBITCgtjb25zdHJhaW5lZBgJIAEoCBIQCghsb29w",
+            "YmFjaxgKIAEoCCLNAQoFRXZlbnQSEAoIc2VxdWVuY2UYASABKAQSFAoMdGlt",
+            "ZV91bml4X21zGAIgASgDEiUKA2xvZxgDIAEoCzIWLmxpYmJveC5jb250cm9s",
+            "LnYxLkxvZ0gAEi8KBXN0YXRlGAQgASgLMh4ubGliYm94LmNvbnRyb2wudjEu",
+            "U3RhdGVDaGFuZ2VIABI2Cgxncm91cF9oZWFsdGgYBSABKAsyHi5saWJib3gu",
+            "Y29udHJvbC52MS5Hcm91cEhlYWx0aEgAQgYKBGRhdGFKBAgPEBAiOAoDTG9n",
+            "Eg0KBWxldmVsGAEgASgJEg8KB21lc3NhZ2UYAiABKAkSEQoJdHJ1bmNhdGVk",
+            "GAMgASgIIkUKC1N0YXRlQ2hhbmdlEg0KBXN0YXRlGAEgASgJEicKBWVycm9y",
+            "GAIgASgLMhgubGliYm94LmNvbnRyb2wudjEuRXJyb3IiUgoLR3JvdXBIZWFs",
+            "dGgSDQoFZ3JvdXAYASABKAkSDwoHaGVhbHRoeRgCIAMoCRIRCgl1bmhlYWx0",
+            "aHkYAyADKAkSEAoIZmFsbGJhY2sYBCABKAkigAIKC0hvc3RSZXF1ZXN0EhgK",
+            "EHByb3RvY29sX3ZlcnNpb24YASABKA0SCgoCaWQYAiABKAQSEgoKdGltZW91",
+            "dF9tcxgDIAEoDRIxCghvcGVuX3R1bhgKIAEoCzIdLmxpYmJveC5jb250cm9s",
+            "LnYxLlR1bk9wdGlvbnNIABIzCg5wcm90ZWN0X3NvY2tldBgLIAEoCzIZLmxp",
+            "YmJveC5jb250cm9sLnYxLlNvY2tldEgAEkUKFWZpbmRfY29ubmVjdGlvbl9v",
+            "d25lchgMIAEoCzIkLmxpYmJveC5jb250cm9sLnYxLkNvbm5lY3Rpb25SZXF1",
+            "ZXN0SABCCAoGbWV0aG9kIoUCCgxIb3N0UmVzcG9uc2USGAoQcHJvdG9jb2xf",
+            "dmVyc2lvbhgBIAEoDRIKCgJpZBgCIAEoBBIpCgVlcnJvchgDIAEoCzIYLmxp",
+            "YmJveC5jb250cm9sLnYxLkVycm9ySAASKQoFZW1wdHkYBCABKAsyGC5saWJi",
+            "b3guY29udHJvbC52MS5FbXB0eUgAEi8KA3R1bhgKIAEoCzIgLmxpYmJveC5j",
+            "b250cm9sLnYxLlR1bkRlc2NyaXB0b3JIABI+ChBjb25uZWN0aW9uX293bmVy",
+            "GAwgASgLMiIubGliYm94LmNvbnRyb2wudjEuQ29ubmVjdGlvbk93bmVySABC",
+            "CAoGcmVzdWx0IhQKBlNvY2tldBIKCgJmZBgBIAEoBSIbCg1UdW5EZXNjcmlw",
+            "dG9yEgoKAmZkGAEgASgFIpkCCgpUdW5PcHRpb25zEgwKBG5hbWUYASABKAkS",
+            "CwoDbXR1GAIgASgNEhEKCWFkZHJlc3NlcxgDIAMoCRITCgtkbnNfc2VydmVy",
+            "cxgEIAMoCRIQCghkbnNfbW9kZRgFIAEoCRISCgphdXRvX3JvdXRlGAYgASgI",
+            "EhQKDHN0cmljdF9yb3V0ZRgHIAEoCBIOCgZyb3V0ZXMYCCADKAkSFgoOZXhj",
+            "bHVkZV9yb3V0ZXMYCSADKAkSGAoQaW5jbHVkZV9wYWNrYWdlcxgKIAMoCRIY",
+            "ChBleGNsdWRlX3BhY2thZ2VzGAsgAygJEjAKCmh0dHBfcHJveHkYDCABKAsy",
+            "HC5saWJib3guY29udHJvbC52MS5IVFRQUHJveHkiaQoJSFRUUFByb3h5Eg8K",
+            "B2VuYWJsZWQYASABKAgSDgoGc2VydmVyGAIgASgJEgwKBHBvcnQYAyABKA0S",
+            "FgoOYnlwYXNzX2RvbWFpbnMYBCADKAkSFQoNbWF0Y2hfZG9tYWlucxgFIAMo",
+            "CSKJAQoRQ29ubmVjdGlvblJlcXVlc3QSEAoIcHJvdG9jb2wYASABKAUSFgoO",
+            "c291cmNlX2FkZHJlc3MYAiABKAkSEwoLc291cmNlX3BvcnQYAyABKAUSGwoT",
+            "ZGVzdGluYXRpb25fYWRkcmVzcxgEIAEoCRIYChBkZXN0aW5hdGlvbl9wb3J0",
+            "GAUgASgFIncKD0Nvbm5lY3Rpb25Pd25lchIPCgd1c2VyX2lkGAEgASgFEhIK",
+            "CnByb2Nlc3NfaWQYAiABKA0SEQoJdXNlcl9uYW1lGAMgASgJEhUKDXByb2Nl",
+            "c3NfcGF0aHMYBCADKAkSFQoNcGFja2FnZV9uYW1lcxgFIAMoCUJ1Ch9jb20u",
+            "aHlwZXJwdGVsdGQubGliYm94LnByb3RvY29sUAFaMmdpdGh1Yi5jb20vSHlw",
+            "ZXJQdGVMdGQvbGliYm94L3Byb3RvY29sL3YxO3Byb3RvY29sqgIVSHlwZXIu",
+            "TGliYm94LlByb3RvY29sugIDTEJYYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -164,7 +165,7 @@ namespace Hyper.Libbox.Protocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::Hyper.Libbox.Protocol.Info), global::Hyper.Libbox.Protocol.Info.Parser, new[]{ "ApiVersion", "SdkVersion", "CoreVersion", "BuildTags", "Goos", "Goarch", "Capabilities" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Hyper.Libbox.Protocol.Status), global::Hyper.Libbox.Protocol.Status.Parser, new[]{ "State", "Generation", "StartedAtUnixMs", "DroppedEvents", "LastError", "UploadBytes", "DownloadBytes", "Connections", "Mode", "Modes", "Paused", "GoMemoryLimitBytes", "GoHeapAllocBytes" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Hyper.Libbox.Protocol.Outbound), global::Hyper.Libbox.Protocol.Outbound.Parser, new[]{ "Tag", "Type", "DelayMs" }, new[]{ "DelayMs" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Hyper.Libbox.Protocol.Group), global::Hyper.Libbox.Protocol.Group.Parser, new[]{ "Tag", "Type", "Selected", "Selectable", "Outbounds" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Hyper.Libbox.Protocol.Group), global::Hyper.Libbox.Protocol.Group.Parser, new[]{ "Tag", "Type", "Selected", "Selectable", "Outbounds", "Health" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Hyper.Libbox.Protocol.Groups), global::Hyper.Libbox.Protocol.Groups.Parser, new[]{ "Groups_" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Hyper.Libbox.Protocol.Outbounds), global::Hyper.Libbox.Protocol.Outbounds.Parser, new[]{ "Outbounds_" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Hyper.Libbox.Protocol.Delay), global::Hyper.Libbox.Protocol.Delay.Parser, new[]{ "DelayMs" }, null, null, null, null),
@@ -6071,6 +6072,7 @@ namespace Hyper.Libbox.Protocol {
       selected_ = other.selected_;
       selectable_ = other.selectable_;
       outbounds_ = other.outbounds_.Clone();
+      health_ = other.health_ != null ? other.health_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -6139,6 +6141,21 @@ namespace Hyper.Libbox.Protocol {
       get { return outbounds_; }
     }
 
+    /// <summary>Field number for the "health" field.</summary>
+    public const int HealthFieldNumber = 6;
+    private global::Hyper.Libbox.Protocol.GroupHealth health_;
+    /// <summary>
+    /// Current member health of a loadbalance group; unset for other types.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Hyper.Libbox.Protocol.GroupHealth Health {
+      get { return health_; }
+      set {
+        health_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -6159,6 +6176,7 @@ namespace Hyper.Libbox.Protocol {
       if (Selected != other.Selected) return false;
       if (Selectable != other.Selectable) return false;
       if(!outbounds_.Equals(other.outbounds_)) return false;
+      if (!object.Equals(Health, other.Health)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -6171,6 +6189,7 @@ namespace Hyper.Libbox.Protocol {
       if (Selected.Length != 0) hash ^= Selected.GetHashCode();
       if (Selectable != false) hash ^= Selectable.GetHashCode();
       hash ^= outbounds_.GetHashCode();
+      if (health_ != null) hash ^= Health.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -6206,6 +6225,10 @@ namespace Hyper.Libbox.Protocol {
         output.WriteBool(Selectable);
       }
       outbounds_.WriteTo(output, _repeated_outbounds_codec);
+      if (health_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Health);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -6233,6 +6256,10 @@ namespace Hyper.Libbox.Protocol {
         output.WriteBool(Selectable);
       }
       outbounds_.WriteTo(ref output, _repeated_outbounds_codec);
+      if (health_ != null) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Health);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -6256,6 +6283,9 @@ namespace Hyper.Libbox.Protocol {
         size += 1 + 1;
       }
       size += outbounds_.CalculateSize(_repeated_outbounds_codec);
+      if (health_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Health);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -6281,6 +6311,12 @@ namespace Hyper.Libbox.Protocol {
         Selectable = other.Selectable;
       }
       outbounds_.Add(other.outbounds_);
+      if (other.health_ != null) {
+        if (health_ == null) {
+          Health = new global::Hyper.Libbox.Protocol.GroupHealth();
+        }
+        Health.MergeFrom(other.Health);
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -6320,6 +6356,13 @@ namespace Hyper.Libbox.Protocol {
             outbounds_.AddEntriesFrom(input, _repeated_outbounds_codec);
             break;
           }
+          case 50: {
+            if (health_ == null) {
+              Health = new global::Hyper.Libbox.Protocol.GroupHealth();
+            }
+            input.ReadMessage(Health);
+            break;
+          }
         }
       }
     #endif
@@ -6357,6 +6400,13 @@ namespace Hyper.Libbox.Protocol {
           }
           case 42: {
             outbounds_.AddEntriesFrom(ref input, _repeated_outbounds_codec);
+            break;
+          }
+          case 50: {
+            if (health_ == null) {
+              Health = new global::Hyper.Libbox.Protocol.GroupHealth();
+            }
+            input.ReadMessage(Health);
             break;
           }
         }
@@ -8744,7 +8794,7 @@ namespace Hyper.Libbox.Protocol {
         = pb::FieldCodec.ForString(18);
     private readonly pbc::RepeatedField<string> healthy_ = new pbc::RepeatedField<string>();
     /// <summary>
-    /// Members that take new connections.
+    /// Members that take new connections; one whose last dial failed waits for a check.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

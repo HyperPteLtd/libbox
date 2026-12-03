@@ -2,6 +2,7 @@ package loadbalance
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/sagernet/sing-box/adapter"
@@ -20,14 +21,19 @@ type member struct {
 	conns    *interrupt.Group
 
 	// Guarded by Group.access.
-	healthy   bool
+	healthy bool
+	// suspect is when a dial through this healthy member last failed, or zero.
+	// New dials avoid a suspected member, but it stays healthy until a check
+	// that starts after the failure settles it.
+	suspect   time.Time
 	successes int
 	measured  bool
 	delay     uint16
 }
 
 // view is the immutable routing state that dials read without locking. A new
-// view is published after every change to member state.
+// view is published after every change to member state. Eligibility excludes
+// suspected members; health reports them as healthy.
 type view struct {
 	eligibleTCP []bool
 	eligibleUDP []bool
@@ -71,7 +77,7 @@ func (g *Group) eligibleMembers(network string) []bool {
 	eligible := make([]bool, len(g.members))
 	minimum := -1
 	for _, m := range g.members {
-		eligible[m.index] = m.healthy && supportsNetwork(m.outbound, network)
+		eligible[m.index] = m.healthy && m.suspect.IsZero() && supportsNetwork(m.outbound, network)
 		if eligible[m.index] && m.measured && (minimum < 0 || int(m.delay) < minimum) {
 			minimum = int(m.delay)
 		}
@@ -82,24 +88,39 @@ func (g *Group) eligibleMembers(network string) []bool {
 	return eligible
 }
 
-// apply records one completed check round. A member that fails a check
-// leaves at once. A failed member rejoins only after recoveryChecks
-// consecutive successful rounds, so a flapping member does not move sites back
-// and forth; after a network change the first success is enough.
-func (g *Group) apply(results map[string]uint16, fresh bool) {
+// apply records one completed check round that started at started. The first
+// round reports the group's health even when nothing changed, so a host sees
+// every new runtime's state.
+//
+// A member that fails a check leaves at once. A failed member rejoins after
+// recoveryChecks consecutive successful rounds, so a flapping member does not
+// move sites back and forth. The first success is enough after a network
+// change, which makes earlier failures moot, and while the group has neither a
+// healthy member nor a fallback: its sites then dial the failed members in
+// site order anyway, so the rejoin moves no site and only stops reporting a
+// working group as down.
+//
+// A round that started after a dial failure settles the suspicion it raised:
+// the member stays if it passes and leaves if it fails.
+func (g *Group) apply(results map[string]uint16, fresh bool, started time.Time) {
 	var failed []*member
 	g.access.Lock()
 	if g.closed {
 		g.access.Unlock()
 		return
 	}
-	changed := false
+	previous := g.view.Load()
+	immediate := fresh || (g.fallback == nil && len(previous.health.Healthy) == 0)
+	changed := !g.reported
 	for _, m := range g.members {
+		if !m.suspect.IsZero() && !m.suspect.After(started) {
+			m.suspect = time.Time{}
+		}
 		delay, ok := results[m.tag]
 		if !ok {
 			m.measured, m.successes = false, 0
 			if m.healthy {
-				m.healthy, changed = false, true
+				m.healthy, m.suspect, changed = false, time.Time{}, true
 				failed = append(failed, m)
 				g.logger.Warn("outbound ", m.tag, " failed its health check")
 			}
@@ -110,12 +131,11 @@ func (g *Group) apply(results map[string]uint16, fresh bool) {
 			continue
 		}
 		m.successes++
-		if fresh || m.successes >= g.recoveryChecks {
+		if immediate || m.successes >= g.recoveryChecks {
 			m.healthy, m.successes, changed = true, 0, true
 			g.logger.Info("outbound ", m.tag, " recovered")
 		}
 	}
-	previous := g.view.Load()
 	current := g.publish()
 	if changed {
 		g.notify(previous, current)
@@ -124,23 +144,73 @@ func (g *Group) apply(results map[string]uint16, fresh bool) {
 	g.settle(previous, current, failed)
 }
 
-// fail removes a member right after a dial through it failed, without
-// waiting for the next check, and starts a check round to confirm.
+// fail stops new dials from choosing a member right after a dial through it
+// failed, and starts a check round to settle it. One failed dial is weak
+// evidence: the destination or a brief network outage may be at fault. So the
+// member stays healthy and keeps its connections until the check fails it.
 func (g *Group) fail(m *member, err error) {
 	g.access.Lock()
-	if g.closed || !m.healthy {
+	if g.closed || !m.healthy || !m.suspect.IsZero() {
 		g.access.Unlock()
 		return
 	}
-	m.healthy, m.measured, m.successes = false, false, 0
-	g.logger.Warn("outbound ", m.tag, " failed: ", err)
+	m.suspect = time.Now()
+	g.logger.Warn("outbound ", m.tag, " failed, checking it: ", err)
+	g.publish()
+	g.access.Unlock()
+	g.request()
+}
+
+// confirm records that a URL test just reached its target through m. Like a
+// check after a network change, that is fresh evidence the member works, so a
+// failed member rejoins at once and a suspicion ends.
+func (g *Group) confirm(m *member, delay uint16) {
+	g.access.Lock()
+	if g.closed {
+		g.access.Unlock()
+		return
+	}
+	changed := !m.healthy
+	if changed {
+		g.logger.Info("outbound ", m.tag, " recovered: a URL test through it succeeded")
+	}
+	m.healthy, m.suspect, m.successes = true, time.Time{}, 0
+	m.measured, m.delay = true, delay
 	previous := g.view.Load()
 	current := g.publish()
-	g.notify(previous, current)
+	if changed {
+		g.notify(previous, current)
+	}
 	g.access.Unlock()
-	g.history.DeleteURLTestHistory(m.tag)
-	g.settle(previous, current, []*member{m})
-	g.request()
+	if _, isGroup := m.outbound.(adapter.OutboundGroup); !isGroup {
+		g.history.StoreURLTestHistory(m.tag, &adapter.URLTestHistory{Time: time.Now(), Delay: delay})
+	}
+	g.settle(previous, current, nil)
+}
+
+// Confirm records that a URL test through the member tagged tag just
+// succeeded. It does nothing when tag is not a member.
+func (g *Group) Confirm(tag string, delay uint16) {
+	if g.view.Load() == nil {
+		return
+	}
+	for _, m := range g.members {
+		if m.tag == tag {
+			g.confirm(m, delay)
+		}
+	}
+}
+
+// Health returns the group's current health, the snapshot that the latest
+// observer call carried or would carry. It is false before the group starts.
+func (g *Group) Health() (Health, bool) {
+	v := g.view.Load()
+	if v == nil {
+		return Health{}, false
+	}
+	health := v.health
+	health.Healthy, health.Unhealthy = slices.Clone(health.Healthy), slices.Clone(health.Unhealthy)
+	return health, true
 }
 
 // refreshDelays adopts delays measured elsewhere, such as a host URL test of
@@ -171,6 +241,7 @@ func (g *Group) notify(previous, current *view) {
 			g.logger.Info("healthy outbound available, leaving fallback ", g.fallbackTag)
 		}
 	}
+	g.reported = true
 	if g.observer != nil {
 		g.observer(current.health)
 	}
@@ -196,6 +267,7 @@ func (g *Group) settle(previous, current *view, failed []*member) {
 }
 
 func (g *Group) probe(ctx context.Context, fresh bool) map[string]uint16 {
+	started := time.Now()
 	outbounds := make([]adapter.Outbound, len(g.members))
 	for i, m := range g.members {
 		outbounds[i] = m.outbound
@@ -220,7 +292,7 @@ func (g *Group) probe(ctx context.Context, fresh bool) map[string]uint16 {
 				g.history.DeleteURLTestHistory(m.tag)
 			}
 		}
-		g.apply(results, fresh)
+		g.apply(results, fresh, started)
 	}
 	return results
 }

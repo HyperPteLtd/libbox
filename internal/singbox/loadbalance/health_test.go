@@ -18,7 +18,7 @@ func TestToleranceUsesSupportedNetworkMembers(t *testing.T) {
 	dual := &fakeOutbound{tag: "dual", target: address}
 	fallback := &fakeOutbound{tag: "fallback", target: address}
 	g := newGroup(t, Options{Tolerance: 100}, []*fakeOutbound{tcp, dual}, fallback, nil)
-	g.apply(map[string]uint16{"tcp-only": 10, "dual": 500}, false)
+	g.apply(map[string]uint16{"tcp-only": 10, "dual": 500}, false, time.Now())
 	destination := siteRankedAs(t, g, "dual")
 
 	conn, err := g.DialContext(context.Background(), N.NetworkTCP, destination)
@@ -43,7 +43,7 @@ func TestToleranceUsesSupportedNetworkMembers(t *testing.T) {
 		t.Fatalf("UDP bypassed its healthy member: tcp=%d dual=%d fallback=%d", tcp.dials.Load(), dual.dials.Load(), fallback.dials.Load())
 	}
 
-	g.apply(map[string]uint16{"tcp-only": 10}, false)
+	g.apply(map[string]uint16{"tcp-only": 10}, false, time.Now())
 	packet, err = g.ListenPacket(context.Background(), destination)
 	if err != nil {
 		t.Fatal(err)
@@ -135,7 +135,7 @@ func TestNestedProbeKeepsChildRepresentativeHistory(t *testing.T) {
 	probe := newProbeServer(t)
 	m := &fakeOutbound{tag: "node", target: probe.Listener.Addr().String()}
 	child := newNamedGroup(t, "child", Options{URL: probe.URL}, []*fakeOutbound{m}, nil, nil)
-	child.apply(map[string]uint16{"node": 65000}, false)
+	child.apply(map[string]uint16{"node": 65000}, false, time.Now())
 	before := child.history.LoadURLTestHistory("child")
 	parent := parentGroup(t, child, probe.URL)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

@@ -65,4 +65,23 @@ public interface GroupOrBuilder extends
    * <code>repeated .libbox.control.v1.Outbound outbounds = 5;</code>
    */
   int getOutboundsCount();
+
+  /**
+   * <pre>
+   * Current member health of a loadbalance group; unset for other types.
+   * </pre>
+   *
+   * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+   * @return Whether the health field is set.
+   */
+  boolean hasHealth();
+  /**
+   * <pre>
+   * Current member health of a loadbalance group; unset for other types.
+   * </pre>
+   *
+   * <code>.libbox.control.v1.GroupHealth health = 6;</code>
+   * @return The health.
+   */
+  com.hyperpteltd.libbox.protocol.GroupHealth getHealth();
 }

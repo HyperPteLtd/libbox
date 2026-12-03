@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -23,6 +24,7 @@ import (
 type connectProxy struct {
 	name     string
 	listener net.Listener
+	refuse   atomic.Bool
 	mu       sync.Mutex
 	sites    int
 }
@@ -49,6 +51,9 @@ func newConnectProxy(t *testing.T, name string) *connectProxy {
 
 func (p *connectProxy) serve(conn net.Conn) {
 	defer conn.Close()
+	if p.refuse.Load() {
+		return
+	}
 	reader := bufio.NewReader(conn)
 	request, err := http.ReadRequest(reader)
 	if err != nil || request.Method != http.MethodConnect {
@@ -205,6 +210,82 @@ func TestLoadBalanceRoutesConnectionsBySite(t *testing.T) {
 	}
 	if selected := r.Groups()[0].Selected; selected == "jp-2" {
 		t.Fatal("failed member is still the representative")
+	}
+}
+
+func TestLoadBalanceURLTestRestoresMembers(t *testing.T) {
+	probe := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }))
+	defer probe.Close()
+	proxies := []*connectProxy{newConnectProxy(t, "jp-1"), newConnectProxy(t, "jp-2")}
+	for _, proxy := range proxies {
+		proxy.refuse.Store(true)
+	}
+	config := fmt.Sprintf(`{
+		"log": {"disabled": true},
+		"outbounds": [
+			{"type": "selector", "tag": "proxy", "outbounds": ["JP"]},
+			{"type": "loadbalance", "tag": "JP", "outbounds": ["jp-1", "jp-2"], "url": %q, "interval": "1h", "idle_timeout": "2h", "recovery_checks": 3},
+			{"type": "http", "tag": "jp-1", "server": "127.0.0.1", "server_port": %d},
+			{"type": "http", "tag": "jp-2", "server": "127.0.0.1", "server_port": %d}
+		],
+		"route": {"final": "proxy"}
+	}`, probe.URL, proxies[0].port(), proxies[1].port())
+	var mu sync.Mutex
+	var events []contract.GroupHealth
+	r := startRuntime(t, config, func(kind string, data any) {
+		if health, ok := data.(contract.GroupHealth); ok && kind == "group_health" {
+			mu.Lock()
+			events = append(events, health)
+			mu.Unlock()
+		}
+	})
+	health := func() contract.GroupHealth {
+		t.Helper()
+		for _, group := range r.Groups() {
+			if group.Tag == "proxy" && group.Health != nil {
+				t.Fatal("a selector reported member health")
+			}
+			if group.Tag == "JP" && group.Health != nil {
+				return *group.Health
+			}
+		}
+		t.Fatal("JP has no health")
+		return contract.GroupHealth{}
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for len(health().Healthy) != 0 {
+		if time.Now().After(deadline) {
+			t.Fatalf("members were not checked: %+v", health())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if current := health(); !slices.Equal(current.Unhealthy, []string{"jp-1", "jp-2"}) || current.Group != "JP" {
+		t.Fatalf("unexpected health: %+v", current)
+	}
+
+	// The members work again. Host URL tests prove it without waiting three
+	// hourly rounds: through the selector and group, and of a member by tag.
+	for _, proxy := range proxies {
+		proxy.refuse.Store(false)
+	}
+	if _, err := r.URLTest(context.Background(), "proxy", probe.URL); err != nil {
+		t.Fatal(err)
+	}
+	if current := health(); len(current.Healthy) != 1 {
+		t.Fatalf("a group URL test did not restore the member it used: %+v", current)
+	}
+	for _, tag := range []string{"jp-1", "jp-2"} {
+		if _, err := r.URLTest(context.Background(), tag, probe.URL); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if current := health(); !slices.Equal(current.Healthy, []string{"jp-1", "jp-2"}) {
+		t.Fatalf("member URL tests did not restore the members: %+v", current)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(events) != 3 || len(events[0].Healthy) != 0 || len(events[1].Healthy) != 1 || len(events[2].Unhealthy) != 0 {
+		t.Fatalf("unexpected events: %+v", events)
 	}
 }
 

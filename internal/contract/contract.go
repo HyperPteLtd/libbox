@@ -195,6 +195,7 @@ type Group struct {
 	Selected   string
 	Selectable bool
 	Outbounds  []Outbound
+	Health     *GroupHealth // loadbalance groups only
 }
 type Event struct {
 	APIVersion int

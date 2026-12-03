@@ -33,6 +33,12 @@ func TestStableEventNumbers(t *testing.T) {
 			t.Fatalf("group health field %s number changed", name)
 		}
 	}
+	group := (&Group{}).ProtoReflect().Descriptor().Fields()
+	for name, number := range map[protoreflect.Name]protoreflect.FieldNumber{"tag": 1, "type": 2, "selected": 3, "selectable": 4, "outbounds": 5, "health": 6} {
+		if field := group.ByName(name); field == nil || field.Number() != number {
+			t.Fatalf("group field %s number changed", name)
+		}
+	}
 	data, err := proto.Marshal(&Event{Sequence: 1, Data: &Event_GroupHealth{GroupHealth: &GroupHealth{Group: "JP", Unhealthy: []string{"a"}, Fallback: "HK"}}})
 	if err != nil || hex.EncodeToString(data) != "08012a0b0a024a501a01612202484b" {
 		t.Fatalf("wire vector changed: %x %v", data, err)

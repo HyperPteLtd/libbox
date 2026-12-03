@@ -723,9 +723,21 @@ public struct LBXGroup: Sendable {
 
   public var outbounds: [LBXOutbound] = []
 
+  /// Current member health of a loadbalance group; unset for other types.
+  public var health: LBXGroupHealth {
+    get {return _health ?? LBXGroupHealth()}
+    set {_health = newValue}
+  }
+  /// Returns true if `health` has been explicitly set.
+  public var hasHealth: Bool {return self._health != nil}
+  /// Clears the value of `health`. Subsequent reads from it will return its default value.
+  public mutating func clearHealth() {self._health = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
+
+  fileprivate var _health: LBXGroupHealth? = nil
 }
 
 public struct LBXGroups: Sendable {
@@ -908,7 +920,7 @@ public struct LBXGroupHealth: Sendable {
 
   public var group: String = String()
 
-  /// Members that take new connections.
+  /// Members that take new connections; one whose last dial failed waits for a check.
   public var healthy: [String] = []
 
   /// Failed members, including those in recovery.
@@ -2303,7 +2315,7 @@ extension LBXOutbound: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementati
 
 extension LBXGroup: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Group"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}tag\0\u{1}type\0\u{1}selected\0\u{1}selectable\0\u{1}outbounds\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}tag\0\u{1}type\0\u{1}selected\0\u{1}selectable\0\u{1}outbounds\0\u{1}health\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2316,12 +2328,17 @@ extension LBXGroup: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationB
       case 3: try { try decoder.decodeSingularStringField(value: &self.selected) }()
       case 4: try { try decoder.decodeSingularBoolField(value: &self.selectable) }()
       case 5: try { try decoder.decodeRepeatedMessageField(value: &self.outbounds) }()
+      case 6: try { try decoder.decodeSingularMessageField(value: &self._health) }()
       default: break
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
     if !self.tag.isEmpty {
       try visitor.visitSingularStringField(value: self.tag, fieldNumber: 1)
     }
@@ -2337,6 +2354,9 @@ extension LBXGroup: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationB
     if !self.outbounds.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.outbounds, fieldNumber: 5)
     }
+    try { if let v = self._health {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 6)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2346,6 +2366,7 @@ extension LBXGroup: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationB
     if lhs.selected != rhs.selected {return false}
     if lhs.selectable != rhs.selectable {return false}
     if lhs.outbounds != rhs.outbounds {return false}
+    if lhs._health != rhs._health {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

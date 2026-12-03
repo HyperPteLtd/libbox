@@ -254,8 +254,10 @@ func TestDialFailoverNeverDuplicatesData(t *testing.T) {
 			t.Fatalf("server %d received %d connections and %q", i, conns, data)
 		}
 	}
-	if values := seen.all(); len(values) != 1 || !slices.Equal(values[0].Unhealthy, []string{"jp-1"}) {
-		t.Fatalf("missing passive failure event: %+v", values)
+	// One failed dial only raises a suspicion that a check settles; until then
+	// the member is reported healthy.
+	if values := seen.all(); len(values) != 0 || !slices.Equal(healthyTags(g), []string{"jp-1", "jp-2", "jp-3"}) {
+		t.Fatalf("a dial failure was reported before a check: %+v", values)
 	}
 
 	// The failed member is skipped without another attempt.
@@ -286,17 +288,17 @@ func TestRecoveryNeedsConsecutiveChecks(t *testing.T) {
 	members := []*fakeOutbound{{tag: "jp-1"}, {tag: "jp-2"}}
 	var seen events
 	g := newGroup(t, Options{RecoveryChecks: 2}, members, nil, seen.observe)
-	g.apply(map[string]uint16{"jp-2": 20}, false)
+	g.apply(map[string]uint16{"jp-2": 20}, false, time.Now())
 	if !slices.Equal(healthyTags(g), []string{"jp-2"}) {
 		t.Fatal("failed check kept the member")
 	}
-	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false)
-	g.apply(map[string]uint16{"jp-2": 20}, false)
-	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false)
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, time.Now())
+	g.apply(map[string]uint16{"jp-2": 20}, false, time.Now())
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, time.Now())
 	if !slices.Equal(healthyTags(g), []string{"jp-2"}) {
 		t.Fatal("member rejoined before consecutive successful checks")
 	}
-	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false)
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, time.Now())
 	if !slices.Equal(healthyTags(g), []string{"jp-1", "jp-2"}) || g.Current() != "jp-1" {
 		t.Fatalf("member did not rejoin: %v %s", healthyTags(g), g.Current())
 	}
@@ -306,8 +308,8 @@ func TestRecoveryNeedsConsecutiveChecks(t *testing.T) {
 	}
 
 	// A network change resets the evidence: the first success is enough.
-	g.apply(map[string]uint16{"jp-2": 20}, false)
-	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, true)
+	g.apply(map[string]uint16{"jp-2": 20}, false, time.Now())
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, true, time.Now())
 	if !slices.Equal(healthyTags(g), []string{"jp-1", "jp-2"}) {
 		t.Fatal("fresh check did not restore the member")
 	}
@@ -319,7 +321,7 @@ func TestFallbackStartsAndStops(t *testing.T) {
 	fallback := &fakeOutbound{tag: "HK", target: server.listener.Addr().String()}
 	var seen events
 	g := newGroup(t, Options{InterruptExistConnections: true}, members, fallback, seen.observe)
-	g.apply(map[string]uint16{}, false)
+	g.apply(map[string]uint16{}, false, time.Now())
 	if values := seen.all(); len(values) != 1 || values[0].Fallback != "HK" || !slices.Equal(values[0].Unhealthy, []string{"jp-1", "jp-2"}) {
 		t.Fatalf("fallback was not reported: %+v", values)
 	}
@@ -335,11 +337,11 @@ func TestFallbackStartsAndStops(t *testing.T) {
 	if fallback.dials.Load() != 1 || members[0].dials.Load()+members[1].dials.Load() != 0 {
 		t.Fatal("dial did not go to the fallback")
 	}
-	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false)
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, time.Now())
 	if len(seen.all()) != 1 || !isOpen(conn) {
 		t.Fatal("fallback ended before members recovered")
 	}
-	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false)
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, time.Now())
 	values := seen.all()
 	if len(values) != 2 || values[1].Fallback != "" || !slices.Equal(values[1].Healthy, []string{"jp-1", "jp-2"}) {
 		t.Fatalf("fallback release was not reported: %+v", values)
@@ -378,7 +380,7 @@ func TestFailedMemberConnectionsAreInterrupted(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		g.apply(map[string]uint16{"jp-2": 20}, false)
+		g.apply(map[string]uint16{"jp-2": 20}, false, time.Now())
 		if isOpen(external) == interruptExternal || isOpen(internal) || !isOpen(other) {
 			t.Fatalf("interrupt_exist_connections=%v closed the wrong connections", interruptExternal)
 		}
@@ -423,7 +425,7 @@ func TestListenPacketUsesTheSiteMember(t *testing.T) {
 		t.Fatal(err)
 	}
 	conn.Close()
-	if members[1].dials.Load() == 0 || slices.Contains(healthyTags(g), "jp-2") {
+	if members[1].dials.Load() == 0 || g.view.Load().eligibleUDP[1] {
 		t.Fatal("UDP failure did not fail over")
 	}
 }
@@ -431,12 +433,12 @@ func TestListenPacketUsesTheSiteMember(t *testing.T) {
 func TestToleranceLimitsEligibleMembers(t *testing.T) {
 	members := []*fakeOutbound{{tag: "jp-1"}, {tag: "jp-2"}, {tag: "jp-3"}}
 	g := newGroup(t, Options{Tolerance: 100}, members, nil, nil)
-	g.apply(map[string]uint16{"jp-1": 50, "jp-2": 400, "jp-3": 120}, false)
+	g.apply(map[string]uint16{"jp-1": 50, "jp-2": 400, "jp-3": 120}, false, time.Now())
 	if v := g.view.Load(); !slices.Equal(v.eligibleTCP, []bool{true, false, true}) || !slices.Equal(v.eligibleUDP, v.eligibleTCP) || v.selected != "jp-1" {
 		t.Fatalf("unexpected eligibility: %+v", v)
 	}
 	// The slow member is still healthy and takes over when the others fail.
-	g.apply(map[string]uint16{"jp-2": 400}, false)
+	g.apply(map[string]uint16{"jp-2": 400}, false, time.Now())
 	if v := g.view.Load(); !slices.Equal(v.eligibleTCP, []bool{false, true, false}) || !slices.Equal(v.eligibleUDP, v.eligibleTCP) {
 		t.Fatalf("slow member did not take over: %+v", v)
 	}
@@ -451,8 +453,8 @@ func TestMutualFallbackTerminates(t *testing.T) {
 	hk := newNamedGroup(t, "HK", Options{}, []*fakeOutbound{second}, nil, nil)
 	jp.fallback, jp.fallbackTag = hk, "HK"
 	hk.fallback, hk.fallbackTag = jp, "JP"
-	jp.apply(map[string]uint16{}, false)
-	hk.apply(map[string]uint16{}, false)
+	jp.apply(map[string]uint16{}, false, time.Now())
+	hk.apply(map[string]uint16{}, false, time.Now())
 	if _, err := jp.DialContext(context.Background(), N.NetworkTCP, M.ParseSocksaddrHostPort("example.com", 443)); err == nil {
 		t.Fatal("dial succeeded without a working outbound")
 	}
@@ -461,28 +463,182 @@ func TestMutualFallbackTerminates(t *testing.T) {
 	}
 }
 
-func TestDialFailureStartsACheck(t *testing.T) {
+func TestDialFailureIsSettledByACheck(t *testing.T) {
 	probe := newProbeServer(t)
 	target := probe.Listener.Addr().String()
 	members := []*fakeOutbound{{tag: "jp-1", target: target}, {tag: "jp-2", target: target}}
 	var seen events
-	g := newGroup(t, Options{URL: probe.URL, Interval: badoption.Duration(time.Hour), IdleTimeout: badoption.Duration(2 * time.Hour), RecoveryChecks: 1}, members, nil, seen.observe)
+	g := newGroup(t, Options{URL: probe.URL, Interval: badoption.Duration(time.Hour), IdleTimeout: badoption.Duration(2 * time.Hour), InterruptExistConnections: true}, members, nil, seen.observe)
 	g.run(context.Background())
-	waitFor(t, "initial check", func() bool { return g.view.Load().delay >= 0 })
-	// Only the dial fails; the check that follows it succeeds.
+	// The first round reports the group even though nothing changed.
+	waitFor(t, "initial check", func() bool { return len(seen.all()) == 1 })
+	if values := seen.all(); !slices.Equal(values[0].Healthy, []string{"jp-1", "jp-2"}) || len(values[0].Unhealthy) != 0 {
+		t.Fatalf("unexpected snapshot: %+v", values)
+	}
+	destination := siteRankedAs(t, g, "jp-1")
+	open, err := g.DialContext(interrupt.ContextWithIsExternalConnection(context.Background(), true), N.NetworkTCP, destination)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer open.Close()
+
+	// Only the dial fails; the check that follows it passes, so the member
+	// keeps its health and connections without waiting for recovery rounds.
 	members[0].failNext.Store(true)
-	if conn, err := g.DialContext(context.Background(), N.NetworkTCP, siteRankedAs(t, g, "jp-1")); err != nil {
+	if conn, err := g.DialContext(context.Background(), N.NetworkTCP, destination); err != nil {
 		t.Fatal(err)
 	} else {
 		conn.Close()
 	}
-	// The hourly ticker cannot explain a recovery within this test.
-	waitFor(t, "check after the dial failure", func() bool { return len(seen.all()) == 2 })
-	if values := seen.all(); !slices.Equal(values[1].Healthy, []string{"jp-1", "jp-2"}) {
-		t.Fatalf("unexpected events: %+v", values)
+	// The hourly ticker cannot explain a check within this test.
+	waitFor(t, "check after the dial failure", func() bool { return g.view.Load().eligibleTCP[0] })
+	if values := seen.all(); len(values) != 1 || !isOpen(open) {
+		t.Fatalf("a passing check reported or interrupted the member: %+v", values)
 	}
 	if history := g.history.LoadURLTestHistory("JP"); history == nil {
 		t.Fatal("group delay was not recorded")
+	}
+
+	// A member that is really down fails the check too and is reported.
+	members[0].fail.Store(true)
+	if conn, err := g.DialContext(context.Background(), N.NetworkTCP, destination); err != nil {
+		t.Fatal(err)
+	} else {
+		conn.Close()
+	}
+	waitFor(t, "failed check", func() bool { return len(seen.all()) == 2 })
+	if values := seen.all(); !slices.Equal(values[1].Unhealthy, []string{"jp-1"}) || isOpen(open) {
+		t.Fatalf("a failed check did not report and interrupt the member: %+v", values)
+	}
+}
+
+func TestSuspicionNeedsALaterCheck(t *testing.T) {
+	members := []*fakeOutbound{{tag: "jp-1"}, {tag: "jp-2"}}
+	g := newGroup(t, Options{}, members, nil, nil)
+	// Well before the failure, so a coarse clock cannot tie the two.
+	before := time.Now().Add(-time.Minute)
+	g.fail(g.members[0], errors.New("dial failed"))
+	if g.view.Load().eligibleTCP[0] || !slices.Equal(healthyTags(g), []string{"jp-1", "jp-2"}) {
+		t.Fatal("a failed dial did not only make the member suspect")
+	}
+	// A round already running when the dial failed says nothing about it.
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, before)
+	if g.view.Load().eligibleTCP[0] {
+		t.Fatal("an earlier round cleared the suspicion")
+	}
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, time.Now())
+	if !g.view.Load().eligibleTCP[0] {
+		t.Fatal("a later passing round kept the suspicion")
+	}
+}
+
+func TestDownGroupRecoversOnFirstSuccess(t *testing.T) {
+	members := []*fakeOutbound{{tag: "jp-1"}, {tag: "jp-2"}, {tag: "jp-3"}}
+	var seen events
+	g := newGroup(t, Options{RecoveryChecks: 3}, members, nil, seen.observe)
+	g.apply(map[string]uint16{}, false, time.Now())
+	if len(healthyTags(g)) != 0 {
+		t.Fatal("failed round kept members")
+	}
+	// Without a fallback, sites already dial the failed members, so the ones
+	// that pass rejoin at once.
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, time.Now())
+	if !slices.Equal(healthyTags(g), []string{"jp-1", "jp-2"}) {
+		t.Fatalf("down group did not recover on the first success: %v", healthyTags(g))
+	}
+	// Once members are healthy again, the rest need consecutive rounds.
+	for range 2 {
+		g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20, "jp-3": 30}, false, time.Now())
+	}
+	if slices.Contains(healthyTags(g), "jp-3") {
+		t.Fatal("member rejoined a working group before consecutive checks")
+	}
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20, "jp-3": 30}, false, time.Now())
+	if !slices.Equal(healthyTags(g), []string{"jp-1", "jp-2", "jp-3"}) {
+		t.Fatal("member did not rejoin")
+	}
+	if values := seen.all(); len(values) != 3 {
+		t.Fatalf("unexpected events: %+v", values)
+	}
+}
+
+func TestFirstRoundReportsOnce(t *testing.T) {
+	members := []*fakeOutbound{{tag: "jp-1"}, {tag: "jp-2"}}
+	var seen events
+	g := newGroup(t, Options{}, members, nil, seen.observe)
+	if health, ok := g.Health(); !ok || !slices.Equal(health.Healthy, []string{"jp-1", "jp-2"}) || health.Group != "JP" {
+		t.Fatalf("unexpected health before checks: %+v", health)
+	}
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, time.Now())
+	g.apply(map[string]uint16{"jp-1": 10, "jp-2": 20}, false, time.Now())
+	if values := seen.all(); len(values) != 1 || !slices.Equal(values[0].Healthy, []string{"jp-1", "jp-2"}) {
+		t.Fatalf("expected one snapshot: %+v", values)
+	}
+	g.apply(map[string]uint16{"jp-2": 20}, false, time.Now())
+	health, _ := g.Health()
+	if values := seen.all(); len(values) != 2 || !slices.Equal(health.Unhealthy, []string{"jp-1"}) || !slices.Equal(values[1].Unhealthy, health.Unhealthy) {
+		t.Fatalf("health and events disagree: %+v %+v", health, values)
+	}
+}
+
+func TestURLTestConfirmsTheMembersItUsed(t *testing.T) {
+	server := newRecorder(t)
+	address := server.listener.Addr().String()
+	members := []*fakeOutbound{{tag: "jp-1", target: address}, {tag: "jp-2", target: address}, {tag: "jp-3", target: address}}
+	var seen events
+	g := newGroup(t, Options{RecoveryChecks: 2}, members, nil, seen.observe)
+	g.apply(map[string]uint16{"jp-3": 30}, false, time.Now())
+	destination := siteRankedAs(t, g, "jp-1", "jp-2")
+
+	// The only healthy member fails, and the failed jp-1 carries the dial as
+	// a last resort. Only the member that carried it is traced.
+	members[2].failNext.Store(true)
+	ctx, trace := ContextWithTrace(context.Background())
+	conn, err := g.DialContext(ctx, N.NetworkTCP, destination)
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn.Close()
+	if len(trace.hops) != 1 || trace.hops[0].member.tag != "jp-1" {
+		t.Fatalf("unexpected trace: %+v", trace.hops)
+	}
+
+	// A URL test that went through a failed member restores it at once.
+	trace.Confirm(42)
+	if !slices.Equal(healthyTags(g), []string{"jp-1", "jp-3"}) || !g.view.Load().eligibleTCP[0] || g.view.Load().eligibleTCP[2] {
+		t.Fatalf("URL test did not restore only its member: %v", healthyTags(g))
+	}
+	if history := g.history.LoadURLTestHistory("jp-1"); history == nil || history.Delay != 42 {
+		t.Fatal("URL test delay was not recorded for the member")
+	}
+	// A test of the member itself, by tag, restores it too.
+	g.Confirm("jp-2", 50)
+	g.Confirm("not-a-member", 50)
+	if !slices.Equal(healthyTags(g), []string{"jp-1", "jp-2", "jp-3"}) {
+		t.Fatalf("member test did not restore the member: %v", healthyTags(g))
+	}
+	values := seen.all()
+	if len(values) != 3 || !slices.Equal(values[1].Healthy, []string{"jp-1", "jp-3"}) || len(values[2].Unhealthy) != 0 {
+		t.Fatalf("unexpected events: %+v", values)
+	}
+}
+
+func TestURLTestThroughTheFallbackConfirmsNoMember(t *testing.T) {
+	server := newRecorder(t)
+	address := server.listener.Addr().String()
+	members := []*fakeOutbound{{tag: "kr-1", target: address}}
+	fallback := &fakeOutbound{tag: "HK", target: address}
+	g := newNamedGroup(t, "KR", Options{}, members, fallback, nil)
+	g.apply(map[string]uint16{}, false, time.Now())
+	ctx, trace := ContextWithTrace(context.Background())
+	conn, err := g.DialContext(ctx, N.NetworkTCP, M.ParseSocksaddrHostPort("example.com", 443))
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn.Close()
+	trace.Confirm(10)
+	if health, _ := g.Health(); fallback.dials.Load() != 1 || len(health.Healthy) != 0 || health.Fallback != "HK" {
+		t.Fatalf("a test through the fallback restored a member: %+v", health)
 	}
 }
 
